@@ -77,6 +77,13 @@ const levels = [
   },
 ];
 
+const musicPattern = [
+  392, 494, 523, 587, 659, 587, 523, 494,
+  440, 523, 587, 659, 784, 659, 587, 523,
+  392, 494, 523, 587, 659, 698, 659, 587,
+  523, 587, 659, 784, 880, 784, 659, 587,
+];
+
 const state = {
   avatar: "runner",
   levelIndex: 0,
@@ -97,6 +104,10 @@ const state = {
   messageTimer: 0,
 };
 
+let audioContext = null;
+let musicInterval = null;
+let musicStep = 0;
+
 document.querySelectorAll(".avatar-choice").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".avatar-choice").forEach((b) => b.classList.remove("selected"));
@@ -109,7 +120,12 @@ startButton.addEventListener("click", startGame);
 resetButton.addEventListener("click", resetGame);
 soundButton.addEventListener("click", () => {
   state.muted = !state.muted;
-  soundButton.textContent = state.muted ? "×" : "♪";
+  soundButton.textContent = state.muted ? "x" : "♪";
+  if (state.muted) {
+    stopMusic();
+  } else {
+    startMusic();
+  }
 });
 
 window.addEventListener("keydown", (event) => {
@@ -124,6 +140,7 @@ function startGame() {
   startScreen.classList.add("hidden");
   gameScreen.classList.remove("hidden");
   state.running = true;
+  startMusic();
   loadLevel(0);
   requestAnimationFrame(loop);
 }
@@ -136,6 +153,7 @@ function resetGame() {
   state.badges = [];
   state.running = false;
   state.pausedForChoice = false;
+  stopMusic();
   startScreen.classList.remove("hidden");
   gameScreen.classList.add("hidden");
   updateHud();
@@ -547,17 +565,56 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+function getAudioContext() {
+  if (audioContext) return audioContext;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return null;
+  audioContext = new AudioContext();
+  return audioContext;
+}
+
+function startMusic() {
+  if (state.muted) return;
+  const audio = getAudioContext();
+  if (!audio) return;
+  if (audio.state === "suspended") audio.resume();
+  if (musicInterval) return;
+  musicStep = 0;
+  playMusicStep();
+  musicInterval = window.setInterval(playMusicStep, 210);
+}
+
+function stopMusic() {
+  if (!musicInterval) return;
+  window.clearInterval(musicInterval);
+  musicInterval = null;
+}
+
+function playMusicStep() {
+  if (state.muted || !state.running) return;
+  const frequency = musicPattern[musicStep % musicPattern.length];
+  const bass = musicStep % 8 === 0 ? 196 : musicStep % 8 === 4 ? 220 : 0;
+  playSynthTone(frequency, 0.16, 0.018, "triangle");
+  if (bass) playSynthTone(bass, 0.24, 0.012, "sine");
+  musicStep += 1;
+}
+
 function playTone(frequency, duration) {
   if (state.muted) return;
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContext) return;
-  const audio = new AudioContext();
+  playSynthTone(frequency, duration, 0.035, "sine");
+}
+
+function playSynthTone(frequency, duration, volume, type) {
+  const audio = getAudioContext();
+  if (!audio) return;
+  if (audio.state === "suspended") audio.resume();
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
+  oscillator.type = type;
   oscillator.frequency.value = frequency;
   oscillator.connect(gain);
   gain.connect(audio.destination);
-  gain.gain.setValueAtTime(0.035, audio.currentTime);
+  gain.gain.setValueAtTime(volume, audio.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
   oscillator.start();
   oscillator.stop(audio.currentTime + duration);
