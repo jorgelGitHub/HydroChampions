@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hydro Champions</title>
+    <meta
+      name="description"
+      content="Juego educativo web sobre hidratacion deportiva para ninos, ninas y adolescentes."
+    >
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app">
+      <section class="game-shell" aria-label="Hydro Champions">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">La mision de la hidratacion deportiva</p>
+            <h1>Hydro Champions</h1>
+          </div>
+          <div class="top-actions">
+            <button id="soundButton" class="icon-button" type="button" aria-label="Sonido">♪</button>
+            <button id="resetButton" class="ghost-button" type="button">Reiniciar</button>
+          </div>
+        </header>
+
+        <section id="startScreen" class="start-screen">
+          <div class="start-copy">
+            <h2>Entrena, decide y mantente hidratado.</h2>
+            <p>
+              Supera cinco retos deportivos mientras aprendes como el agua afecta tu energia,
+              velocidad, concentracion y recuperacion.
+            </p>
+            <div class="avatar-panel" aria-label="Seleccion de avatar">
+              <span>Avatar</span>
+              <div class="avatar-options">
+                <button class="avatar-choice selected" type="button" data-avatar="runner">🏃</button>
+                <button class="avatar-choice" type="button" data-avatar="cyclist">🚴</button>
+                <button class="avatar-choice" type="button" data-avatar="swimmer">🏊</button>
+                <button class="avatar-choice" type="button" data-avatar="football">⚽</button>
+              </div>
+            </div>
+            <button id="startButton" class="primary-button" type="button">Comenzar campeonato</button>
+          </div>
+          <div class="poster" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="track">
+              <div class="runner-body"></div>
+              <div class="bottle"></div>
+            </div>
+            <div class="pool"></div>
+          </div>
+        </section>
+
+        <section id="gameScreen" class="game-screen hidden" aria-live="polite">
+          <div class="hud">
+            <div class="hud-main">
+              <span id="levelLabel">Nivel 1</span>
+              <strong id="levelTitle">Conociendo el agua</strong>
+            </div>
+            <div class="meters">
+              <label>
+                Hidratacion
+                <span class="meter"><span id="hydrationBar"></span></span>
+              </label>
+              <label>
+                Energia
+                <span class="meter energy"><span id="energyBar"></span></span>
+              </label>
+              <label>
+                Puntos
+                <strong id="scoreLabel">0</strong>
+              </label>
+            </div>
+          </div>
+
+          <canvas id="gameCanvas" width="960" height="520" role="img" aria-label="Escenario deportivo interactivo"></canvas>
+
+          <div id="eventPanel" class="event-panel">
+            <h2 id="eventTitle">Preparacion</h2>
+            <p id="eventText">Elige la mejor accion para tu deportista.</p>
+            <div id="choiceGrid" class="choice-grid"></div>
+          </div>
+
+          <footer class="status-row">
+            <div id="hintText">Usa las flechas o A/D para moverte. Recoge gotas y responde preguntas.</div>
+            <div id="badges" class="badges" aria-label="Insignias"></div>
+          </footer>
+        </section>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
